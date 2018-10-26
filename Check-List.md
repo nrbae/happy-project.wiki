@@ -8,6 +8,9 @@
 1) 여행 루트 짜는 것을 추천해줘야함  
 -- 주변 유적지, 음식점, 카페, 관광명소 등의 데이터를 사용해서 추천할 수 있는가  
 -- 여러명이 동시에 작성한 데이터를 공유할 수 있는 기능을 구현할 수 있는가  
+    - https://hashcode.co.kr/questions/869/ (구글독스의-피피티처럼-웹에서-문서를-만들고싶은데요)  
+    - https://www.slideshare.net/deview/v03-27479239
+    - https://deview.kr/2013/detail.nhn?topicSeq=4 ( 위에 슬라이드에 영상까지 있움 )
 <br></br>
 
 
