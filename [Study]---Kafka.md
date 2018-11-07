@@ -40,7 +40,6 @@
 
 ### 3-3. 카프카의 고가용성과 리플리케이션
 카프카의 리플리케이션은 토픽 자체를 리플리케이션하는 것이 아니라, 토픽을 이루는 각각의 파티션을 리플리케이션 함.
-> 토픽 생성시 리플리케이션 팩터를 2 혹은 3으로 설정하면, 브로커마다 같은 토픽이 생성되어 리플리케이션 되는것 같은데, 토픽을 이루는 각각의 파티션을 리플리케이션 한다는 말은.. 어쨋든 같은 토픽이 각각의 브로커에 생성되지만 리플리케이션 되는 단위는 그 토픽의 파티션이라는걸까? 무슨말인지..
 #### 리플리케이션 팩터와 리더, 팔로워의 역할
 - 리플리케이션 팩터
     - replication factor 수를 조정하여, **replication의 수를 몇 개로 할지** 관리자가 조정.
@@ -51,8 +50,8 @@
     - 리플리케이션 팩터 값이 커질수록 카프카 클러스터 내 필요한 저장소 크기가 필요하며, 브로커의 리소스 사용량이 증가할 수 있음.
     - (ex) 토픽 생성 / 확인
 ```
-$ /usr/local/kafka/bin/kafka-topics.sh \ --zookeeper zk-server1:2181,zk-server2:2181,zk-server3:2181/test \ --topic test-topic --partitions 1 --replication-factor 2 --create
-$ /usr/local/kafka/bin/kafka-topics.sh \ --zookeeper zk-server1:2181,zk-server2:2181,zk-server3:2181/test \ --topic test-topic --describe
+$ /usr/local/kafka/bin/kafka-topics.sh \ --zookeeper zk-server1:2181,zk-server2:2181,zk-server3:2181/test-node \ --topic test-topic --partitions 1 --replication-factor 2 --create
+$ /usr/local/kafka/bin/kafka-topics.sh \ --zookeeper zk-server1:2181,zk-server2:2181,zk-server3:2181/test-node \ --topic test-topic --describe
 ```
 
 - 리더(원본)와 팔로워(복제본)
@@ -71,6 +70,44 @@ $ /usr/local/kafka/bin/kafka-topics.sh \ --zookeeper zk-server1:2181,zk-server2:
     - 메시지 손실은 있겠지만 빠른 서비스를 제공할 수 있음.
     - `/usr/local/kafka/config/server.properties`에서 `unclean.leader.election.enable = true`
 
-
+#### 카프카에서 사용하는 주키퍼 지노드
+```
+--/test-node
+      |
+       -----/controller
+      |
+       -----/brokers
+      |       |
+      |        -----/ids (임시 노드)
+      |       |
+      |        -----/topics
+      |               |
+      |                -----/test-topic
+      |
+       -----/consumers
+      |       |
+      |        -----/test-consumer
+      |               |
+      |                -----/offsets (영구 노드)
+      |
+       -----/config
+              |
+               -----/topics
+                      |
+                       -----/test-topic
+```
+- /test-node/controller
+    - 현재 카프카 클러스터의 컨트롤러 정보. 
+    - 카프카에서는 클러스터 내 브로커 중 하나를 컨트롤러로 선정. 컨트롤러는 브로커 레벨에서의 실패를 감지하고 실패한 브로커에 의해 영향받는 모든 파티션의 리더 변경을 책임짐.
+- /test-node/brokers
+    - 브로커 관련 정보들. 
+    - ids : 브로커는 시작시 /brokers/ids에 broker.id로 지노드를 작성해 자신을 등록. 주키퍼의 임시노드를 사용. 브로커가 종료되거나 다운되면 지노드는 사라짐.
+    - topics : 클러스터 내 토픽 정보들(토픽의 파티션 수, ISR 구성 정보, 리더 정보) 등을 확인.
+- /test-node/consumers
+    - 컨슈머 관련된 정보들.
+    - offsets : 컨슈머가 각각의 파티션들에 대해 어디까지 읽었는지를 기록하는 오프셋 정보.
+    - 카프카 0.9 버전 이후는 컨슈머 오프셋 저장 장소를 카프카의 토픽(__consumer_offsets)으로 하길 권장.
+- /test-node/config
+    - 토픽의 상세 설정 정보.
 
 
