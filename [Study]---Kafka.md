@@ -19,7 +19,7 @@
 ## 2. 설치
 ### 2-1. 주키퍼 설치 (3 instance in 1 node)
 > 참고 : [How to setup and run multiple zookeeper instances on one box](https://www.kumarchetan.com/blog/2016/12/07/how-to-setup-and-run-multiple-zookeeper-instances-on-one-box/)
-- 주키퍼 패키지 설치 (자바 설치 필수)
+- 패키지 설치 (자바 설치 필수)
 ```
 $ wget https://archive.apache.org/dist/zookeeper/zookeeper-3.4.13/zookeeper-3.4.13.tar.gz
 $ tar zxf zookeeper-3.4.13.tar.gz
@@ -78,7 +78,42 @@ $ /home1/irteam/apps/zookeeper1/bin/zkCli.sh -server 127.0.0.1:2182
 $ /home1/irteam/apps/zookeeper1/bin/zkCli.sh -server 127.0.0.1:2183
 ```
 
+### 2-2. 카프카 설치 (3 instance in 1 node)
+- 패키지 설치
+```
+$ wget http://apache.tt.co.kr/kafka/2.0.0/kafka_2.11-2.0.0.tgz
+$ tar xzf kafka_2.11-2.0.0.tgz
+$ ln -sf /home1/irteam/install/kafka_2.11-2.0.0.tgz /home1/irteam/apps/kafka
+```
+- 설정 파일 수정
+> 참고
+> - [Running a Multi-Broker Apache Kafka 0.8 Cluster on a Single Node](https://www.michael-noll.com/blog/2013/03/13/running-a-multi-broker-apache-kafka-cluster-on-a-single-node/)
+> - [broker configs](http://kafka.apache.org/documentation/#brokerconfigs)
+```
+$ cp /home1/irteam/apps/kafka/config/server.properties /home1/irteam/apps/kafka/config/server1.properties
+$ cp /home1/irteam/apps/kafka/config/server.properties /home1/irteam/apps/kafka/config/server2.properties
+$ cp /home1/irteam/apps/kafka/config/server.properties /home1/irteam/apps/kafka/config/server3.properties
 
+$ vi /home1/irteam/apps/kafka/config/server1.properties
+
+[/home1/irteam/apps/kafka/config/server1.properties]
+broker.id=1
+port=9092
+log.dirs=/home1/irteam/kafka_data1
+delete.topic.enable=true
+
+[/home1/irteam/apps/kafka/config/server2.properties]
+broker.id=2
+port=9093
+log.dirs=/home1/irteam/kafka_data1
+delete.topic.enable=true
+
+[/home1/irteam/apps/kafka/config/server2.properties]
+broker.id=3
+port=9094
+log.dirs=/home1/irteam/kafka_data1
+delete.topic.enable=true
+```
 ## 3. 카프카 디자인 
  분산 시스템(for 높은 처리량, 빠른 메시지 전송, 운영 효율화), 페이지 캐시, 배치 전송 처리 등의 기능 구현
 - 대용량 실시간 데이터 처리 : 배치 전송, 파티션, 분산 기능
