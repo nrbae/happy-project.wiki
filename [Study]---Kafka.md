@@ -102,6 +102,7 @@ $ /home1/irteam/apps/zookeeper1/bin/zkCli.sh -server 127.0.0.1:2183
 #### 토픽
 카프카 클러스터는 토픽이라 불리는 곳에 데이터를 저장. **데이터를 구분하기 위한 단위.**
 프로듀서들은 원하는 토픽으로만 메시지를 보내고 컨슈머는 원하는 토픽의 메시지만 가져올 수 있음.
+
 (ex) sbs-news / sbs-video / kbs-news / kbs-video
 
 #### 파티션
