@@ -17,6 +17,66 @@
 - _주키퍼와 카프카는 동일한 서버가 아닌 별도의 주키퍼 서버와 별도의 카프카 서버로 구성하는것을 권장_.
 
 ## 2. 설치
+### 2-1. 주키퍼 설치 (3 instance in 1 node)
+- 주키퍼 패키지 설치
+```
+$ wget https://archive.apache.org/dist/zookeeper/zookeeper-3.4.13/zookeeper-3.4.13.tar.gz
+$ tar zxf zookeeper-3.4.13.tar.gz
+$ ln -sf /home1/irteam/install/zookeeper-3.4.13 /home1/irteam/apps/zookeeper1
+```
+- 3 instance를 위해 패키지 디렉토리 3개 생성
+```
+$ ls -al apps/
+lrwxrwxrwx  1 irteam irteam   38 Nov 11 18:04 zookeeper1 -> /home1/irteam/install/zookeeper-3.4.13
+lrwxrwxrwx  1 irteam irteam   40 Nov 11 19:00 zookeeper2 -> /home1/irteam/install/zookeeper-3.4.13_2
+lrwxrwxrwx  1 irteam irteam   40 Nov 11 19:00 zookeeper3 -> /home1/irteam/install/zookeeper-3.4.13_3
+```
+- 데이터 디렉토리 생성 (지노드의 복사본인 스냅샷과 트랜잭션 로그들이 저장됨)
+```
+$ mkdir -p zk_data1
+$ echo > 1 zk_data1/myid
+
+$ mkdir -p zk_data2
+$ echo > 2 zk_data2/myid
+
+$ mkdir -p zk_data3
+$ echo > 3 zk_data3/myid
+```
+- 설정 파일 수정
+```
+$ cp /home1/irteam/apps/zookeeper1/conf/zoo_sample.cfg zoo.cfg
+$ vi /home1/irteam/apps/zookeeper1/conf/zoo.cfg
+
+[/home1/irteam/apps/zookeeper1/conf/zoo.cfg]
+dataDir=/home1/irteam/zk_data1
+clientPort=2181
+server.1=localhost:2888:3888
+server.2=localhost:2889:3889
+server.3=localhost:2890:3890
+
+[/home1/irteam/apps/zookeeper2/conf/zoo.cfg]
+dataDir=/home1/irteam/zk_data2
+clientPort=2182
+server.1=localhost:2888:3888
+server.2=localhost:2889:3889
+server.3=localhost:2890:3890
+
+[/home1/irteam/apps/zookeeper3/conf/zoo.cfg]
+dataDir=/home1/irteam/zk_data3
+clientPort=2183
+server.1=localhost:2888:3888
+server.2=localhost:2889:3889
+server.3=localhost:2890:3890
+```
+- 주키퍼 실행/종료 및 클라이언트 접속
+```
+$ /home1/irteam/apps/zookeeper1/bin/zkServer.sh [start|stop]
+
+$ /home1/irteam/apps/zookeeper1/bin/zkCli.sh -server 127.0.0.1:2181
+$ /home1/irteam/apps/zookeeper1/bin/zkCli.sh -server 127.0.0.1:2182
+$ /home1/irteam/apps/zookeeper1/bin/zkCli.sh -server 127.0.0.1:2183
+```
+
 
 ## 3. 카프카 디자인 
  분산 시스템(for 높은 처리량, 빠른 메시지 전송, 운영 효율화), 페이지 캐시, 배치 전송 처리 등의 기능 구현
@@ -128,5 +188,4 @@ $ /usr/local/kafka/bin/kafka-topics.sh \ --zookeeper zk-server1:2181,zk-server2:
     - 카프카 0.9 버전 이후는 컨슈머 오프셋 저장 장소를 카프카의 토픽(__consumer_offsets)으로 하길 권장.
 - /test-node/config
     - 토픽의 상세 설정 정보.
-
 
