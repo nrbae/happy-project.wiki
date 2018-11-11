@@ -100,19 +100,30 @@ $ vi /home1/irteam/apps/kafka/config/server1.properties
 broker.id=1
 port=9092
 log.dirs=/home1/irteam/kafka_data1
+zookeeper.connect=localhost:2181,localhost:2182,localhost:2183/test-kafka
 delete.topic.enable=true
 
 [/home1/irteam/apps/kafka/config/server2.properties]
 broker.id=2
 port=9093
-log.dirs=/home1/irteam/kafka_data1
+log.dirs=/home1/irteam/kafka_data2
+zookeeper.connect=localhost:2181,localhost:2182,localhost:2183/test-kafka
 delete.topic.enable=true
 
-[/home1/irteam/apps/kafka/config/server2.properties]
+[/home1/irteam/apps/kafka/config/server3.properties]
 broker.id=3
 port=9094
-log.dirs=/home1/irteam/kafka_data1
+log.dirs=/home1/irteam/kafka_data3
+zookeeper.connect=localhost:2181,localhost:2182,localhost:2183/test-kafka
 delete.topic.enable=true
+```
+- 카프카 실행/종료
+```
+$ env JMX_PORT=9999 /home1/irteam/apps/kafka/bin/kafka-server-start.sh -daemon /home1/irteam/apps/kafka/config/server1.properties
+$ env JMX_PORT=10000 /home1/irteam/apps/kafka/bin/kafka-server-start.sh -daemon /home1/irteam/apps/kafka/config/server2.properties
+$ env JMX_PORT=10001 /home1/irteam/apps/kafka/bin/kafka-server-start.sh -daemon /home1/irteam/apps/kafka/config/server3.properties
+
+$ /home1/irteam/apps/kafka/bin/kafka-server-stop.sh
 ```
 ## 3. 카프카 디자인 
  분산 시스템(for 높은 처리량, 빠른 메시지 전송, 운영 효율화), 페이지 캐시, 배치 전송 처리 등의 기능 구현
