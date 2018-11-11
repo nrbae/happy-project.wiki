@@ -136,6 +136,24 @@ $ /home1/irteam/apps/zookeeper1/bin/zkCli.sh -server 127.0.0.1:218[1-3]
 ```
 /home1/irteam/apps/kafka/logs/server.log
 ```
+- 기본 동작 테스트
+```
+# 토픽 생성
+$ /home1/irteam/apps/kafka/bin/kafka-topics.sh --create --zookeeper localhost:2181,localhost:2182,localhost:2183/test-kafka --replication-factor 1 --partitions 1 --topic test-topic
+
+# 메시지 퍼블리싱
+$ /home1/irteam/apps/kafka/binfka-console-producer.sh --broker-list localhost:9092,localhost:9093,localhost:9094 --topic test-topic
+>This is a first message.
+>This is a second message.
+
+# 메시지 가져오기
+$ /home1/irteam/apps/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092,localhost:9093,localhost:9094 --topic test-topic --from-beginning
+This is a first message.
+This is a second message.
+
+# 토픽 삭제
+$ /home1/irteam/apps/kafka/bin/kafka-topics.sh --zookeeper localhost:2181,localhost:2182,localhost:2183/test-kafka --topic test-topic --delete
+```
 ## 3. 카프카 디자인 
  분산 시스템(for 높은 처리량, 빠른 메시지 전송, 운영 효율화), 페이지 캐시, 배치 전송 처리 등의 기능 구현
 - 대용량 실시간 데이터 처리 : 배치 전송, 파티션, 분산 기능
