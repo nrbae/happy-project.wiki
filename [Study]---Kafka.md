@@ -125,6 +125,13 @@ $ env JMX_PORT=10001 /home1/irteam/apps/kafka/bin/kafka-server-start.sh -daemon 
 
 $ /home1/irteam/apps/kafka/bin/kafka-server-stop.sh
 ```
+- 주키퍼에서 카프카 정보 확인
+```
+$ /home1/irteam/apps/zookeeper1/bin/zkCli.sh -server 127.0.0.1:218[1-3]
+
+[zk: 127.0.0.1:2183(CONNECTED) 0] ls /test-kafka/brokers/ids
+[1, 2, 3]
+```
 ## 3. 카프카 디자인 
  분산 시스템(for 높은 처리량, 빠른 메시지 전송, 운영 효율화), 페이지 캐시, 배치 전송 처리 등의 기능 구현
 - 대용량 실시간 데이터 처리 : 배치 전송, 파티션, 분산 기능
