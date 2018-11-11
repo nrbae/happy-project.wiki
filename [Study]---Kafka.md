@@ -18,6 +18,7 @@
 
 ## 2. 설치
 ### 2-1. 주키퍼 설치 (3 instance in 1 node)
+> 참고 : [How to setup and run multiple zookeeper instances on one box](https://www.kumarchetan.com/blog/2016/12/07/how-to-setup-and-run-multiple-zookeeper-instances-on-one-box/)
 - 주키퍼 패키지 설치
 ```
 $ wget https://archive.apache.org/dist/zookeeper/zookeeper-3.4.13/zookeeper-3.4.13.tar.gz
@@ -188,4 +189,3 @@ $ /usr/local/kafka/bin/kafka-topics.sh \ --zookeeper zk-server1:2181,zk-server2:
     - 카프카 0.9 버전 이후는 컨슈머 오프셋 저장 장소를 카프카의 토픽(__consumer_offsets)으로 하길 권장.
 - /test-node/config
     - 토픽의 상세 설정 정보.
-
