@@ -102,6 +102,7 @@ port=9092
 log.dirs=/home1/irteam/kafka_data1
 zookeeper.connect=localhost:2181,localhost:2182,localhost:2183/test-kafka
 delete.topic.enable=true
+auto.create.topics.enable=true
 
 [/home1/irteam/apps/kafka/config/server2.properties]
 broker.id=2
@@ -109,6 +110,7 @@ port=9093
 log.dirs=/home1/irteam/kafka_data2
 zookeeper.connect=localhost:2181,localhost:2182,localhost:2183/test-kafka
 delete.topic.enable=true
+auto.create.topics.enable=true
 
 [/home1/irteam/apps/kafka/config/server3.properties]
 broker.id=3
@@ -116,6 +118,7 @@ port=9094
 log.dirs=/home1/irteam/kafka_data3
 zookeeper.connect=localhost:2181,localhost:2182,localhost:2183/test-kafka
 delete.topic.enable=true
+auto.create.topics.enable=true
 ```
 - 카프카 실행/종료
 ```
