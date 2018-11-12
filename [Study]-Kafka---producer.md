@@ -90,7 +90,7 @@ $ /home1/irteam/apps/kafka/bin/kafka-console-consumer.sh \
 ```python
 from kafka import KafkaProducer
 
-producer = KafkaProducer(acks=1, compression_type='gzip', 
+producer = KafkaProducer(acks=1, retries=1, compression_type='gzip', 
 bootstrap_servers='kafkaServer1:9092,kafkaServer2:9092,kafkaServer3:9092')
 
 for i in range(1, 11):
@@ -101,3 +101,19 @@ for i in range(1, 11):
 ```
 
 ### 4-3. 메시지 전송 방법
+프로듀서의 acks 옵션 설정에 따라 카프카로 메시지를 전송할 때 메시지 손실 여부와 메시지 전송 속도 및 처리량이 달라짐.
+#### 4-3-1. 메시지 손실 가능성 높 / 빠른 전송
+- 옵션 설정 : acks=0
+#### 4-3-2. 메시지 손실 가능성 적 / 적당한 속도 **(권장)**
+프로듀서가 카프카로 메시지를 보낸 후 보낸 메시지에 대해 카프카가 잘 받았는지 확인(acks)을 함.
+- 옵션 설정 : acks=1
+- 메시지 손실 시나리오  - 아주 예외적인 경우로 발생 <br/>
+(프로듀서가 acks=1로 메시지 전송 후 리더가 그 메시지에 대해 acks를 보낸 후 장애 발생)
+    1. 프로듀서가 acks=1 옵션으로 test-topic의 리더에게 1번 메시지를 보냄.
+    2. test-topic의 리더는 1번 메시지를 받은 후 저장.
+    3. test-topic의 리더는 프로듀서에게 1번 메시지를 받았다고 acks를 보낸 후 바로 장애 발생.
+    4. 팔로워들은 리더를 주기적으로 바라봐야 하는데 리더가 없는 상태.
+    5. 리더에 새로운 메시지가 있는지 모르기 때문에 메시지를 가져올 수 없음. (1번 메시지 손실)
+    6. 리플리케이션 방식에 따라 팔로워 중 하나가 새로운 리더로 변경.
+    7. 프로듀서는 1번 메시지에 대해 리더로부터 acks를 받았기 때문에 카프카에 잘 저장된 것으로 인지하고 다음 메시지 전송을 준비.
+
