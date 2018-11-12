@@ -122,8 +122,8 @@ for i in range(1, 11):
 - 옵션 설정 : acks=all, min.insync.replicas=[1|2|3 ...]
 - min.insync.replicas <br/>
 브로커 설정 값으로, 최소 리플리케이션 팩터를 지정하는 옵션. (server.properties에서 변경) <br/>
-min.insync.replicas 값 만큼 메시지가 존재함(리더와 팔로워에 존재하는 메시지)을 확인한 후 브로커는 프로듀서에게 acks를 보냄.<br/>
-아파치 카프카 문서에서는 손실 없는 메시지 전송을 위한 조건으로 **프로듀서는 acks=all, 브로커의 min.insync.replicas의 옵션은 2, 토픽의 리플리케이션 팩터는 3**으로 권장.
+- min.insync.replicas 값 만큼 메시지가 존재함(리더와 팔로워에 존재하는 메시지)을 확인한 후 브로커는 프로듀서에게 acks를 보냄.<br/>
+- 아파치 카프카 문서에서는 손실 없는 메시지 전송을 위한 조건으로 **프로듀서는 acks=all, 브로커의 min.insync.replicas의 옵션은 2, 토픽의 리플리케이션 팩터는 3**으로 권장.
 
 
 
