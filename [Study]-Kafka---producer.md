@@ -82,5 +82,5 @@ for i in range(1, 11):
     if i % 2 == 1:
         producer.send('key-test-topic', key='1', value='%d - send message - key=1' % i)
     else:
-        producer.send('key-test-topic', key='1', value='%d - send message - key=2' % i)
+        producer.send('key-test-topic', key='2', value='%d - send message - key=2' % i)
 ```
