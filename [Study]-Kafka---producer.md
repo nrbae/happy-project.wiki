@@ -1,5 +1,5 @@
 ## 4. 카프카 프로듀서
-> 참고
+> 파이썬 패키지 설치 필요
 > - [confluent-kafka-python](https://github.com/confluentinc/confluent-kafka-python) : 성능 빠름(librdkafka 설치 필요)
 > - [kafka-python](https://github.com/dpkp/kafka-python)
 
