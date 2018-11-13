@@ -3,7 +3,7 @@
 각 요청은 로그의 오프셋을 명시하고 그 위치로부터 로그 메시지를 수신함.<br/>
 컨슈머는 가져올 메시지의 위치를 조정할 수 있고, 필요하면 이미 가져온 데이터도 다시 가져올 수 있음.
 
-### 컨슈머 주요 옵션
+### 5-1. 컨슈머 주요 옵션
 > 참고 : [consumer configs](http://kafka.apache.org/documentation/#consumerconfigs)
 - 뉴 컨슈머 : 컨슈머의 오프셋을 카프카의 토픽을 이용해 저장하는 컨슈머 종류.
 #### - bootstrap.servers
@@ -21,3 +21,16 @@
 그룹 코디네이터에게 얼마나 자주 kafkaConsumer poll()로 하트비트를 보낼것인지 조정. <br/>
 session.timeout.ms보다 낮아야 함. (3분의 1 정도)
 
+### 5-2. 예제
+- 컨슈머 그룹<br/>
+컨슈머를 실행할 때 항상 컨슈머 그룹이 필요. <br/>
+추가 옵션으로 컨슈머 그룹 이름을 지정할 수 있음. (추가 옵션 지정하지 않았을 경우 : console-consumer-xxxx 로 자동 생성)
+```
+$ /home1/irteam/apps/kafka/bin/kafka-console-consumer.sh \ 
+--bootstrap-server kafkaserver1:9092,kafkaserver2:9092,kafkaserver3:9092 \
+--topic test-topic --group test-consumer-group --from-beginning
+
+$ /home1/irteam/apps/kafka/bin/kafka-consumer-groups.sh \
+--bootstrap-server kafkaserver1:9092,kafkaserver2:9092,kafkaserver3:9092 \
+--list
+```
