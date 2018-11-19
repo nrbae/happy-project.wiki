@@ -41,7 +41,7 @@ from kafka import KafkaConsumer
 
 consumer = KafkaConsumer('test-topic',group_id='test-consumer',bootstratp_servers='kafka-server1:9092,kafka-server2:9092,kafka-server3:9092',enable_auto_commit=True,auto_offset_reset='lastest')
 
-for message in consumer:
+for message in consumer: # 루프를 돌고, poll을 호출하면서 메시지를 가져옴.
     print "Topic: %s, Partition: %d, Offset: %d, Key: %s, Value: %s" % (message.topic, message.partition, message.offset, message.key, message.value.decode('utf-8'))
 ```
 
@@ -72,4 +72,19 @@ for message in consumer:
 5. 컨슈머 그룹마다 각자의 오프셋을 별도로 관리. -> 하나의 토픽에 여러 컨슈머 그룹이 연결되어도 달느 컨슈머 그룹에게 영향 없이 메시지를 가져갈 수 있음. (컨슈머 그룹 아이디는 중복되지 않도록 관리해야함)
 - 리밸런스(rebalance)<br/>
 파티션의 소유권이 다른 컨슈머로 이동하는 것.리밸런스를 하는 동안 컨슈머 그룹내의 모든 컨슈머는 메시지를 가져올 수 없음.
+
+### 5-4. 커밋과 오프셋
+컨슈머 그룹의 컨슈머들은 각각의 파티션에 자신이 가져간 메시지의 위치 정보(오프셋)을 기록.<br/>
+뉴 컨슈머에서는 카프카 내에 별도로 내부에서 사용하는 토픽(__comsumer_offsets)을 만들어 오프셋 정보를 저장.<br/>
+리밸런스가 일어난 후 각각의 컨슈머는 이전에 처리했던 토픽의 파티션이 아닌 다른 새로운 파티션에 할당됨. 컨슈머는 새로운 파티션에 대해 가장 최근 커밋된 오프셋을 읽고 그 이후부터 메시지들을 가져옴.
+- 커밋(commit)<br/>
+각 파티션에 대해 현재 위치를 업데이트하는 동작<br/>
+```
+커밋된 오프셋 < 실제 처리한 마지막 오프셋 : 메시지 중복
+커밋된 오프셋 > 실제 처리한 마지막 오프셋 : 메시지 누락
+```
+
+#### 5-6-1. 자동 커밋 (기본값으로 많이 사용됨)
+`enable.auto.commit=true`<br/>
+5초(`auto.commit.interval.ms`옵션으로 조정)마다 컨슈머는 poll()을 호출할 때 가장 마지막 오프셋을 커밋함.
 
