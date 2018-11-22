@@ -109,3 +109,46 @@ partition0                                 5sec         5sec     3sec
                                                |
                                             commit(6)
 ```
+
+#### 5-6-2. 수동 커밋
+`enable.auto.commit=true`<br/>
+메시지 처리가 완료될 때까지 메시지를 가져온 것으로 간주되어서는 안 되는 경우. (몇 밀리초의 아주 작은 확률로 중복처리 가능)
+```java
+KafkaConsumer<String. String> consumer = new KafkaConsumer<>(props);
+consumer.subscribe(Arrays.asList("test-topic"));
+while(true){
+    ConsumerRecords<String, String> record = consumer.poll(100);
+    for (ConsumerRecord<String, String> record : records) {
+        // 처리...
+    }
+    try{
+        consumer.commitSync();  // 메시지를 모두 가져온 후 커밋.
+    } catch (CommitFailedException exception) {
+        System.out.printf("Error", exception);
+    }
+}
+```
+
+#### 5-6-3. 특정 파티션 할당
+컨슈머 그룹의 컨슈머들에게 파티션을 공평하게 분배하는것이 아닌 특정 파티션에 대해 세밀하게 제어하는 경우.
+- 키-값의 형태로 파티션에 저장되어 있고, 특정 파티션에 대한 메시지들만 가져와야 하는 경우
+- 컨슈머 프로세스가 가용성이 높아서 실패시 재시작되는 경우
+이때 컨슈머 인스턴스마다 컨슈머 그룹 아이디를 서로 다르게 설정해야함.
+```java
+KafkaConsumer<String, String> consumer = new KafkaConsumer<>(props);
+String topic = "test-topic";
+TopicPartition partition0 = new TopicPartition(topic, 0);
+TopicPartition partition1 = new TopicPartition(topic, 1);
+consumer.assign(Arrays.asList(partition0, partition1));
+```
+
+#### 5-6-4. 특정 오프셋부터 메시지 가져오기
+seek(파티션 번호, 오프셋 번호)메소드 사용
+```java
+TopicPartition partition0 = new TopicPartitoin(topic, 0);
+TopicPartition partition1 = new TopicPartitoin(topic, 1);
+consumer.assign(Arrays.asList(partition0, partition1));
+consumer.seek(partition0, 2);
+consumer.seek(partition1, 2);
+```
+
