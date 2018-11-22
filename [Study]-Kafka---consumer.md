@@ -87,6 +87,12 @@ for message in consumer: # 루프를 돌고, poll을 호출하면서 메시지�
 #### 5-6-1. 자동 커밋 (기본값으로 많이 사용됨)
 `enable.auto.commit=true`<br/>
 5초(`auto.commit.interval.ms`옵션으로 조정)마다 컨슈머는 poll()을 호출할 때 가장 마지막 오프셋을 커밋함.
+- (ex) partition0으로부터 consumer1이 메시지를 가져오다가 마지막 커밋 이후 3초가 지나 consumer2의 추가로 리밸런스.<br/>
+consumer2는 partition0에 대해 마지막 커밋이 4로 되어있기 때문에 메시지 5,6을 가져옴.<br/>
+메시지 5,6은 consumer1이 리밸런스 직전에 이미 가져왔던 메시지임. -> 메시지 5,6은 **중복처리**
+    - consumer는 5초 주기로 자동 커밋.
+    - cousnmer는 한번의 poll()로 2개의 메시지를 가져옴.
+
 ```
 partition0                                 5sec         5sec     3sec
  |    |                            ┏-----┓-----┓-----┓-----┓-----┓-----┓
