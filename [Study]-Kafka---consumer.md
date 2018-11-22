@@ -87,4 +87,19 @@ for message in consumer: # 루프를 돌고, poll을 호출하면서 메시지�
 #### 5-6-1. 자동 커밋 (기본값으로 많이 사용됨)
 `enable.auto.commit=true`<br/>
 5초(`auto.commit.interval.ms`옵션으로 조정)마다 컨슈머는 poll()을 호출할 때 가장 마지막 오프셋을 커밋함.
-
+```
+partition0                                 5sec         5sec     3sec
+ |    |                            ┏-----┓-----┓-----┓-----┓-----┓-----┓
+ |    ┗---poll()-------> consumer1 |  1  |  2  |  3  |  4  |  5  |  6  |
+ |                                 ┗-----┛-----┛-----┛-----┛-----┛-----┛
+ |                                             ^           ^        ^
+ |                                             |           |        |
+ |                                          commit(2)   commit(4) rebalance
+ poll()                                     5sec
+ |                                 ┏-----┓-----┓
+ ┗---------------------> consumer2 |  5  |  6  |
+                                   ┗-----┛-----┛
+                                               ^
+                                               |
+                                            commit(6)
+```
